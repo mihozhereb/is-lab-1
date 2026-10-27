@@ -1,0 +1,5 @@
+embed-server --server-config=standalone.xml --std-out=discard
+module add --name=org.postgresql --resources=/home/studs/s465887/islab/postgresql-42.7.13.jar --dependencies=jakarta.transaction.api
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+data-source add --name=IsLabDS --jndi-name=java:jboss/datasources/IsLabDS --driver-name=postgresql --connection-url="jdbc:postgresql://pg:5432/studs" --user-name=s465887 --password=${env.DB_PASSWORD} --min-pool-size=1 --max-pool-size=10
+stop-embedded-server
