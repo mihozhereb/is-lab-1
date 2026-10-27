@@ -13,15 +13,7 @@ import type {
   PersonInput,
   ProductDto,
   ProductInput,
-  User,
 } from './types';
-
-export const authApi = {
-  me: () => request<User>('GET', 'auth/me'),
-  login: (username: string, password: string) => request<User>('POST', 'auth/login', { username, password }),
-  register: (username: string, password: string) => request<User>('POST', 'auth/register', { username, password }),
-  logout: () => request<void>('POST', 'auth/logout'),
-};
 
 export const productApi = {
   /** sort — путь поля (manufacturer.name), filters — путь поля → значение (полное совпадение). */

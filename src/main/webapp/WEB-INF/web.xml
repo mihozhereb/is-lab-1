@@ -10,18 +10,6 @@
         <param-value>true</param-value>
     </context-param>
 
-    <session-config>
-        <session-timeout>120</session-timeout>
-        <cookie-config>
-            <http-only>true</http-only>
-            <attribute>
-                <attribute-name>SameSite</attribute-name>
-                <attribute-value>Lax</attribute-value>
-            </attribute>
-        </cookie-config>
-        <tracking-mode>COOKIE</tracking-mode>
-    </session-config>
-
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
