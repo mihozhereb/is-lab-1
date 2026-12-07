@@ -27,7 +27,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
       method,
       credentials: 'same-origin',
       headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, 'Сервер недоступен. Проверьте подключение.');

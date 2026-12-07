@@ -3,6 +3,7 @@ package ru.mihozhereb.api;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.WebApplicationException;
@@ -10,6 +11,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
+import org.hibernate.StaleStateException;
 import ru.mihozhereb.service.AppException;
 
 import java.sql.SQLException;
@@ -32,9 +34,15 @@ public class ErrorMapper implements ExceptionMapper<Throwable> {
 
     @Override
     public Response toResponse(Throwable exception) {
+        if (SerializationRetry.hasSqlState(exception, "40001", "40P01")) {
+            return concurrentWrite();
+        }
         for (Throwable t = exception; t != null; t = t.getCause()) {
             if (t instanceof AppException e) {
                 return respond(e.status(), e.getMessage(), e.fieldErrors());
+            }
+            if (t instanceof OptimisticLockException || t instanceof StaleStateException) {
+                return concurrentWrite();
             }
             if (t instanceof ConstraintViolationException e) {
                 Map<String, String> fields = new LinkedHashMap<>();
@@ -72,13 +80,13 @@ public class ErrorMapper implements ExceptionMapper<Throwable> {
         }
     }
 
-    private static String jsonPath(JsonMappingException e) {
+    static String jsonPath(JsonMappingException e) {
         return e.getPath().stream()
                 .map(ref -> ref.getFieldName() != null ? ref.getFieldName() : String.valueOf(ref.getIndex()))
                 .collect(Collectors.joining("."));
     }
 
-    private static String jsonMessage(JsonMappingException e) {
+    static String jsonMessage(JsonMappingException e) {
         if (e instanceof UnrecognizedPropertyException) {
             return "неизвестное поле";
         }
@@ -108,6 +116,10 @@ public class ErrorMapper implements ExceptionMapper<Throwable> {
                 yield respond(500, "Ошибка базы данных", Map.of());
             }
         };
+    }
+
+    private static Response concurrentWrite() {
+        return respond(409, "Конфликт параллельных операций. Обновите данные и повторите операцию", Map.of());
     }
 
     private static Response respond(int status, String message, Map<String, String> fieldErrors) {

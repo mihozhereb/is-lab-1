@@ -12,6 +12,8 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.SingularAttribute;
+import org.hibernate.Session;
+import org.hibernate.annotations.Formula;
 import ru.mihozhereb.domain.Product;
 import ru.mihozhereb.domain.UnitOfMeasure;
 
@@ -48,6 +50,27 @@ public class Repository {
                 .setParameter("value", value)
                 .getResultStream()
                 .findFirst();
+    }
+
+    public boolean productExists(String name, long manufacturerId, long excludedId) {
+        return !em.createQuery("""
+                SELECT p.id FROM Product p
+                WHERE p.name = :name AND p.manufacturer.id = :manufacturerId AND p.id <> :excludedId
+                """, Long.class)
+                .setParameter("name", name)
+                .setParameter("manufacturerId", manufacturerId)
+                .setParameter("excludedId", excludedId)
+                .setMaxResults(1)
+                .getResultList().isEmpty();
+    }
+
+    public void useSerializableIsolation() {
+        // Первая команда записи в JTA-транзакции. Настройка действует до COMMIT или ROLLBACK.
+        em.unwrap(Session.class).doWork(connection -> {
+            try (var statement = connection.createStatement()) {
+                statement.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE");
+            }
+        });
     }
 
     public Object id(Object entity) {
@@ -150,8 +173,9 @@ public class Repository {
 
     public void copyState(Object from, Object to) {
         for (SingularAttribute<?, ?> attribute : entityType(to).getSingularAttributes()) {
-            Column column = ((Field) attribute.getJavaMember()).getAnnotation(Column.class);
-            if (!attribute.isId() && (column == null || column.updatable())) {
+            Field field = (Field) attribute.getJavaMember();
+            Column column = field.getAnnotation(Column.class);
+            if (!attribute.isId() && !field.isAnnotationPresent(Formula.class) && (column == null || column.updatable())) {
                 write(attribute, to, read(attribute, from));
             }
         }

@@ -1,5 +1,7 @@
 package ru.mihozhereb.domain;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,7 +23,9 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.hibernate.annotations.Check;
 import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.Generated;
+import org.hibernate.generator.EventType;
 
 import java.time.LocalDate;
 
@@ -39,6 +43,12 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false, updatable = false)
     private long id; //Значение поля должно быть больше 0, Значение этого поля должно быть уникальным, Значение этого поля должно генерироваться автоматически
+
+    // Системный xmin PostgreSQL меняется при записи новой версии строки.
+    @Formula("cast(cast(xmin as text) as bigint)")
+    @Generated(event = {EventType.INSERT, EventType.UPDATE})
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Long version;
 
     @NotBlank(message = "не может быть null или пустой строкой")
     @Check(name = "product_name_not_blank", constraints = "name ~ '\\S'")
@@ -92,6 +102,10 @@ public class Product {
 
     public long getId() {
         return id;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public String getName() {

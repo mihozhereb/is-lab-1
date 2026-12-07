@@ -53,6 +53,11 @@ public class AuthService {
                 .orElseThrow(() -> AppException.unauthorized("Неверный логин или пароль"));
     }
 
+    public AppUser currentUser(String username) {
+        return repository.findBy(AppUser.class, "username", username)
+                .orElseThrow(() -> AppException.unauthorized("Войдите в систему"));
+    }
+
     static String hash(String password) {
         byte[] salt = new byte[16];
         new SecureRandom().nextBytes(salt);

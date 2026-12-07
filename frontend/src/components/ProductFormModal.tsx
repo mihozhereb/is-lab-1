@@ -44,20 +44,22 @@ interface FormProps {
 /** Для изменения сначала загружает объект: форма создаётся сразу с его значениями. */
 function ProductFormLoader(props: FormProps) {
   const { editId, onClose } = props;
-  const [initial, setInitial] = useState<FormValues | null>(editId === null ? emptyProduct() : null);
+  const [initial, setInitial] = useState<{ values: FormValues; version?: number } | null>(
+    editId === null ? { values: emptyProduct() } : null,
+  );
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (editId !== null) {
       productApi.get(editId).then(
-        (product) => setInitial(productToForm(product)),
+        (product) => setInitial({ values: productToForm(product), version: product.version }),
         (error: Error) => setLoadError(error.message),
       );
     }
   }, [editId]);
 
   if (initial) {
-    return <ProductForm {...props} initial={initial} />;
+    return <ProductForm {...props} initial={initial.values} version={initial.version} />;
   }
   return (
     <>
@@ -84,7 +86,7 @@ function ProductFormLoader(props: FormProps) {
   );
 }
 
-function ProductForm({ editId, onClose, onSaved, initial }: FormProps & { initial: FormValues }) {
+function ProductForm({ editId, onClose, onSaved, initial, version }: FormProps & { initial: FormValues; version?: number }) {
   const notify = useNotify();
   const form = useForm<FormValues>({ shouldUnregister: true, mode: 'onTouched', defaultValues: initial });
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
@@ -106,7 +108,7 @@ function ProductForm({ editId, onClose, onSaved, initial }: FormProps & { initia
       saving.current = true;
       try {
         const input = toProductInput(values);
-        const saved = editId === null ? await productApi.create(input) : await productApi.update(editId, input);
+        const saved = editId === null ? await productApi.create(input) : await productApi.update(editId, input, version);
         notify.success(editId === null ? `Product #${saved.id} создан` : `Product #${saved.id} сохранён`);
         onSaved?.(saved);
         onClose();
@@ -137,7 +139,7 @@ function ProductForm({ editId, onClose, onSaved, initial }: FormProps & { initia
         {changedByOthers === 'deleted' && <Alert variant="warning">Этот объект удалён другим пользователем.</Alert>}
         {changedByOthers === 'updated' && (
           <Alert variant="info">
-            Объект изменён другим пользователем. При сохранении его значения будут заменены вашими.
+            Объект изменён другим пользователем. Откройте форму заново, чтобы загрузить актуальные данные.
           </Alert>
         )}
         <SubmitErrorAlert error={submitError} />

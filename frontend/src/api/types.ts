@@ -49,6 +49,7 @@ export interface PersonDto {
 
 export interface ProductDto {
   id: number;
+  version: number;
   name: string;
   coordinates: CoordinatesDto;
   creationDate: string;
@@ -70,6 +71,13 @@ export interface Page<T> {
 
 export interface User {
   username: string;
+}
+
+export interface ImportOperation {
+  id: number;
+  status: 'SUCCESS' | 'FAILED';
+  username: string;
+  importedCount: number | null;
 }
 
 /** Ссылка на существующий объект или данные нового. Числа передаются строками. */

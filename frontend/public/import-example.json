@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Крепёжный комплект",
+    "coordinates": { "x": 112.3, "y": 45.7 },
+    "unitOfMeasure": "KILOGRAMS",
+    "manufacturer": {
+      "name": "Завод «Вектор»",
+      "officialAddress": null,
+      "annualTurnover": 250000,
+      "employeesCount": 28,
+      "fullName": "ООО «Вектор»",
+      "type": "COMMERCIAL",
+      "postalAddress": {
+        "street": "Заводская улица, 4",
+        "zipCode": "190000",
+        "town": { "x": 59.9, "y": 30.3, "name": "Санкт-Петербург" }
+      }
+    },
+    "price": 450,
+    "manufactureCost": 215.5,
+    "rating": 4.7,
+    "partNumber": "IMPORT-EXAMPLE-001",
+    "owner": {
+      "name": "Анна Петрова",
+      "eyeColor": null,
+      "hairColor": "BROWN",
+      "location": { "x": 59.9, "y": 30.3, "name": "Санкт-Петербург" },
+      "weight": 64,
+      "nationality": "RUSSIA"
+    }
+  }
+]

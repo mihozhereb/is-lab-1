@@ -28,6 +28,9 @@ export function AppLayout() {
               <Nav.Link as={NavLink} to="/products">
                 Продукция
               </Nav.Link>
+              <Nav.Link as={NavLink} to="/imports">
+                Импорт
+              </Nav.Link>
               <NavDropdown title="Связанные объекты" active={pathname.startsWith('/refs/')}>
                 {REFERENCES.map((item) => (
                   <NavDropdown.Item key={item.to} as={NavLink} to={item.to}>

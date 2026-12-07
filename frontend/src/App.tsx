@@ -6,6 +6,7 @@ import { AppLayout } from './layout/AppLayout';
 import { LiveUpdatesProvider } from './live/LiveUpdates';
 import { AuthPage } from './pages/AuthPage';
 import { AuxiliaryPage } from './pages/AuxiliaryPage';
+import { ImportsPage } from './pages/ImportsPage';
 import {
   addressConfig,
   coordinatesConfig,
@@ -51,6 +52,7 @@ export function App() {
                 }
               >
                 <Route path="/products" element={<ProductsPage />} />
+                <Route path="/imports" element={<ImportsPage />} />
                 <Route path="/special" element={<SpecialOperationsPage />} />
                 <Route path="/refs/coordinates" element={<AuxiliaryPage key="coordinates" config={coordinatesConfig} />} />
                 <Route

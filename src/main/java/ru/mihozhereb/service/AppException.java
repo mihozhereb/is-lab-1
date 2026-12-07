@@ -1,5 +1,6 @@
 package ru.mihozhereb.service;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class AppException extends RuntimeException {
@@ -28,8 +29,22 @@ public class AppException extends RuntimeException {
         return new AppException(404, message, Map.of());
     }
 
+    public static AppException payloadTooLarge(String message) {
+        return new AppException(413, message, Map.of());
+    }
+
     public static AppException conflict(String message) {
-        return new AppException(409, message, Map.of());
+        return conflict(message, Map.of());
+    }
+
+    public static AppException conflict(String message, Map<String, String> fieldErrors) {
+        return new AppException(409, message, fieldErrors);
+    }
+
+    public AppException atImportRecord(int number) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        fieldErrors.forEach((field, error) -> errors.put("records[" + number + "]." + field, error));
+        return new AppException(status, "Ошибка в записи " + number + ". " + getMessage(), errors);
     }
 
     public int status() {

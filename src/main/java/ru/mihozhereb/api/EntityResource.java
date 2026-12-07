@@ -26,6 +26,7 @@ import ru.mihozhereb.repository.Repository;
 import ru.mihozhereb.service.EntityService;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,20 +80,21 @@ public class EntityResource {
     }
 
     @POST
-    public Response create(byte[] body) throws IOException {
-        return Response.status(Response.Status.CREATED).entity(service.create(read(body))).build();
+    public Response create(byte[] body) {
+        Object created = SerializationRetry.create(() -> service.create(read(body)));
+        return Response.status(Response.Status.CREATED).entity(created).build();
     }
 
     @PUT
     @Path("{id: \\d+}")
-    public Object update(@PathParam("id") long id, byte[] body) throws IOException {
-        return service.update(castType(), id, read(body));
+    public Object update(@PathParam("id") long id, @QueryParam("version") Long version, byte[] body) {
+        return service.update(castType(), id, read(body), version);
     }
 
     @DELETE
     @Path("{id: \\d+}")
-    public void delete(@PathParam("id") long id) {
-        service.delete(entityType(), id);
+    public void delete(@PathParam("id") long id, @QueryParam("version") Long version) {
+        service.delete(entityType(), id, version);
     }
 
     private Class<?> entityType() {
@@ -104,7 +106,11 @@ public class EntityResource {
         return (Class<Object>) entityType();
     }
 
-    private Object read(byte[] body) throws IOException {
-        return body == null || body.length == 0 ? null : JsonConfig.MAPPER.readValue(body, entityType());
+    private Object read(byte[] body) {
+        try {
+            return body == null || body.length == 0 ? null : JsonConfig.MAPPER.readValue(body, entityType());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 }

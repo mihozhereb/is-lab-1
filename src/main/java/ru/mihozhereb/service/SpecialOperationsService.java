@@ -23,6 +23,7 @@ public class SpecialOperationsService {
 
     /** Удалить один (любой) объект, значение поля partNumber которого эквивалентно заданному. */
     public Long deleteByPartNumber(String partNumber) {
+        repository.useSerializableIsolation();
         Long id = repository.deleteProductByPartNumber(partNumber);
         if (id != null) {
             events.fire(new EntityChange("product", "deleted", id));
@@ -59,6 +60,7 @@ public class SpecialOperationsService {
         if (percent == null || percent.signum() <= 0 || percent.compareTo(BigDecimal.valueOf(100)) >= 0) {
             throw AppException.badRequest("Проверьте введённые значения", Map.of("percent", "должно быть больше 0 и меньше 100"));
         }
+        repository.useSerializableIsolation();
         int updated = repository.decreasePrices(percent);
         if (updated > 0) {
             events.fire(new EntityChange("product", "bulk", null));

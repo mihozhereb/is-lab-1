@@ -55,12 +55,16 @@ public class AuthResource {
     @GET
     @Path("me")
     public Map<String, String> me() {
+        return Map.of("username", sessionUsername(request));
+    }
+
+    static String sessionUsername(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         Object username = session == null ? null : session.getAttribute(AuthService.SESSION_USER);
-        if (username == null) {
+        if (!(username instanceof String name)) {
             throw AppException.unauthorized("Войдите в систему");
         }
-        return Map.of("username", (String) username);
+        return name;
     }
 
     private Map<String, String> signIn(String username) {

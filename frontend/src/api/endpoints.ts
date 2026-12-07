@@ -4,6 +4,7 @@ import type {
   AddressInput,
   CoordinatesDto,
   CoordinatesInput,
+  ImportOperation,
   LocationDto,
   LocationInput,
   OrganizationDto,
@@ -23,6 +24,11 @@ export const authApi = {
   logout: () => request<void>('POST', 'auth/logout'),
 };
 
+export const importApi = {
+  upload: (file: File) => request<ImportOperation>('POST', 'imports', file),
+  history: (page: number, size: number) => request<Page<ImportOperation>>('GET', `imports${query({ page, size })}`),
+};
+
 export const productApi = {
   /** sort — путь поля (manufacturer.name), filters — путь поля → значение (полное совпадение). */
   page: (params: { page: number; size: number; sort?: string; order?: 'asc' | 'desc'; filters: Record<string, string> }) =>
@@ -32,8 +38,9 @@ export const productApi = {
     ),
   get: (id: number) => request<ProductDto>('GET', `products/${id}`),
   create: (input: ProductInput) => request<ProductDto>('POST', 'products', input),
-  update: (id: number, input: ProductInput) => request<ProductDto>('PUT', `products/${id}`, input),
-  remove: (id: number) => request<void>('DELETE', `products/${id}`),
+  update: (id: number, input: ProductInput, version?: number) =>
+    request<ProductDto>('PUT', `products/${id}${query({ version })}`, input),
+  remove: (id: number, version?: number) => request<void>('DELETE', `products/${id}${query({ version })}`),
 };
 
 /** CRUD вспомогательного класса. */

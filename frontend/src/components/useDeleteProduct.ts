@@ -9,7 +9,7 @@ export function useDeleteProduct(onDeleted?: (id: number) => void) {
   const notify = useNotify();
 
   return useCallback(
-    async (id: number) => {
+    async (id: number, version: number) => {
       const ok = await confirm({
         title: `Удалить Product #${id}?`,
         body: 'Связанные с ним объекты (координаты, организация, владелец) останутся в системе.',
@@ -20,7 +20,7 @@ export function useDeleteProduct(onDeleted?: (id: number) => void) {
         return;
       }
       try {
-        await productApi.remove(id);
+        await productApi.remove(id, version);
         notify.success(`Product #${id} удалён`);
         onDeleted?.(id);
       } catch (error) {

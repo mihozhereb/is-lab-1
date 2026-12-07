@@ -76,7 +76,7 @@ export function ProductDetailsModal({ productId, onClose, onEdit }: ProductDetai
       <Modal.Footer>
         {product && (
           <>
-            <Button variant="outline-danger" className="me-auto" onClick={() => deleteProduct(product.id)}>
+            <Button variant="outline-danger" className="me-auto" onClick={() => deleteProduct(product.id, product.version)}>
               <i className="bi bi-trash me-1" />
               Удалить
             </Button>

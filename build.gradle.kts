@@ -60,6 +60,7 @@ val buildFrontend by tasks.registering(NpmTask::class) {
     dependsOn(tasks.npmInstall)
     args.set(listOf("run", "build"))
     inputs.dir("frontend/src")
+    inputs.dir("frontend/public")
     inputs.files(
         "frontend/package.json",
         "frontend/package-lock.json",

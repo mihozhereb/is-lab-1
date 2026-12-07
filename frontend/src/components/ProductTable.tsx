@@ -59,7 +59,7 @@ interface ProductTableProps {
   onFilterChange?: (field: FilterField, value: string) => void;
   onOpen?: (id: number) => void;
   onEdit?: (id: number) => void;
-  onDelete?: (id: number) => void;
+  onDelete?: (id: number, version: number) => void;
 }
 
 export function ProductTable({
@@ -164,7 +164,7 @@ export function ProductTable({
                     </Button>
                   )}
                   {onDelete && (
-                    <Button variant="outline-danger" title="Удалить" onClick={() => onDelete(product.id)}>
+                    <Button variant="outline-danger" title="Удалить" onClick={() => onDelete(product.id, product.version)}>
                       <i className="bi bi-trash" />
                     </Button>
                   )}
