@@ -27,7 +27,8 @@ public class ErrorMapper implements ExceptionMapper<Throwable> {
     private static final Logger LOG = Logger.getLogger(ErrorMapper.class.getName());
     private static final Pattern CONSTRAINT = Pattern.compile("constraint \"([^\"]+)\"");
     private static final Map<String, String> UNIQUE_FIELDS = Map.of(
-            "product_part_number_unique", "partNumber");
+            "product_part_number_unique", "partNumber",
+            "app_user_username_unique", "username");
 
     @Override
     public Response toResponse(Throwable exception) {
@@ -57,6 +58,10 @@ public class ErrorMapper implements ExceptionMapper<Throwable> {
         }
         LOG.log(Level.SEVERE, "Необработанная ошибка", exception);
         return respond(500, "Внутренняя ошибка сервера", Map.of());
+    }
+
+    static Response toResponse(AppException e) {
+        return respond(e.status(), e.getMessage(), e.fieldErrors());
     }
 
     @Provider

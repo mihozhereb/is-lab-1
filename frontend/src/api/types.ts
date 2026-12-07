@@ -68,6 +68,10 @@ export interface Page<T> {
   size: number;
 }
 
+export interface User {
+  username: string;
+}
+
 /** Ссылка на существующий объект или данные нового. Числа передаются строками. */
 export type Ref<T> = { id: number } | T;
 

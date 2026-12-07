@@ -14,7 +14,7 @@ function socketUrl(): string {
 }
 
 /**
- * Держит WebSocket с сервером и раздаёт события об изменениях подписчикам — во всех открытых вкладках.
+ * Держит WebSocket с сервером, пока пользователь в системе, и раздаёт события об изменениях подписчикам.
  * При обрыве переподключается с нарастающей задержкой.
  */
 export function LiveUpdatesProvider({ children }: { children: ReactNode }) {
@@ -61,7 +61,7 @@ export function LiveUpdatesProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * Вызывает {@code onChange}, когда в любой открытой вкладке меняются объекты указанных типов.
+ * Вызывает {@code onChange}, когда другой (или этот же) пользователь меняет объекты указанных типов.
  * Обработчик хранится в ref, поэтому его не нужно мемоизировать.
  */
 export function useLiveUpdates(entities: EntityKey[], onChange: (change: EntityChange) => void) {

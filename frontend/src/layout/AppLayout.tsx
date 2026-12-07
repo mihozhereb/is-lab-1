@@ -1,5 +1,6 @@
-import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
+import { Button, Container, Nav, Navbar, NavDropdown } from 'react-bootstrap';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { useAuth } from '../auth/AuthContext';
 
 const REFERENCES = [
   { to: '/refs/coordinates', label: 'Координаты (Coordinates)' },
@@ -11,6 +12,7 @@ const REFERENCES = [
 
 /** Каркас страниц: меню для переходов между разделами системы. */
 export function AppLayout() {
+  const { user, logout } = useAuth();
   const { pathname } = useLocation();
 
   return (
@@ -37,6 +39,16 @@ export function AppLayout() {
                 Спецоперации
               </Nav.Link>
             </Nav>
+            <div className="d-flex align-items-center gap-3">
+              <Navbar.Text>
+                <i className="bi bi-person-circle me-1" />
+                {user?.username}
+              </Navbar.Text>
+              <Button variant="outline-light" size="sm" onClick={logout}>
+                <i className="bi bi-box-arrow-right me-1" />
+                Выйти
+              </Button>
+            </div>
           </Navbar.Collapse>
         </Container>
       </Navbar>

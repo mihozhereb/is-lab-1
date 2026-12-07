@@ -20,6 +20,10 @@ public class AppException extends RuntimeException {
         return badRequest(message, Map.of());
     }
 
+    public static AppException unauthorized(String message) {
+        return new AppException(401, message, Map.of());
+    }
+
     public static AppException notFound(String message) {
         return new AppException(404, message, Map.of());
     }

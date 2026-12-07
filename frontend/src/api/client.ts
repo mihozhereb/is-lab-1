@@ -11,11 +11,21 @@ export class ApiError extends Error {
   }
 }
 
+type UnauthorizedListener = () => void;
+const unauthorizedListeners = new Set<UnauthorizedListener>();
+
+/** Подписка на ответ 401: сессия истекла или пользователь вышел в другой вкладке. */
+export function onUnauthorized(listener: UnauthorizedListener): () => void {
+  unauthorizedListeners.add(listener);
+  return () => unauthorizedListeners.delete(listener);
+}
+
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`api/${path}`, {
       method,
+      credentials: 'same-origin',
       headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -38,6 +48,9 @@ export async function request<T>(method: string, path: string, body?: unknown): 
 
   if (!response.ok) {
     const error = (data ?? {}) as { message?: string; fieldErrors?: Record<string, string> };
+    if (response.status === 401 && !path.startsWith('auth/')) {
+      unauthorizedListeners.forEach((listener) => listener());
+    }
     throw new ApiError(response.status, error.message || text || `Ошибка ${response.status}`, error.fieldErrors ?? {});
   }
   return data as T;
